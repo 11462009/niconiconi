@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>作業驗收</title>
+    <link rel="stylesheet" href="style_1112.css" />
+    <script src="script_1112.js" defer></script>
+  </head>
+  <body>
+    <main class="ultimate-game" aria-label="終極密碼">
+      <p class="game-eyebrow">任務 3</p>
+      <h2>終極密碼</h2>
+      <p class="range-label">目前可猜範圍</p>
+      <div id="range" class="range-text">1 ～ 100</div>
+
+      <label class="field" for="guess">
+        <span>請輸入範圍內的整數</span>
+        <input id="guess" type="number" min="1" max="100" />
+      </label>
+
+      <div class="button-row">
+        <button id="guess-button">送出答案</button>
+        <button id="reset-button" class="secondary">重新開始</button>
+      </div>
+
+      <p id="message" class="game-message">請輸入第一個數字</p>
+      <p id="attempts" class="stats">已猜 0 次</p>
+    </main>
+  </body>
+</html>

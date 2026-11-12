@@ -1,0 +1,130 @@
+:root {
+  --bg: #f3efe7;
+  --title: #173a59;
+  --rule: #e26e48;
+  --text: #1a2c3d;
+  --border: #d6d7d2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif;
+  color: var(--text);
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 28px;
+}
+
+.ultimate-game {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 28px 30px 26px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.game-eyebrow {
+  margin: 0 0 8px;
+  color: var(--title);
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+.ultimate-game h2 {
+  margin: 0 0 16px;
+  font-size: clamp(2rem, 2.5vw, 3rem);
+  color: var(--title);
+}
+
+.range-label {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--title);
+}
+
+.range-text {
+  margin: 8px 0 18px;
+  font-size: clamp(2.3rem, 4vw, 4rem);
+  font-weight: 800;
+  color: #1d6788;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.field span {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--title);
+}
+
+.field input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid #c9ced4;
+  border-radius: 10px;
+  font-size: 1.1rem;
+}
+
+.button-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.button-row button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--rule);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button-row .secondary {
+  background: #1d6788;
+}
+
+.game-message {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #dfeff0;
+  color: #0f6c6b;
+  font-weight: 700;
+}
+
+.game-message.error {
+  background: #fbe1df;
+  color: #a3392f;
+}
+
+.game-message.success {
+  background: #dff7e8;
+  color: #126b3d;
+}
+
+.stats {
+  margin-top: 12px;
+  font-size: 1rem;
+  color: #5d6770;
+  font-weight: 700;
+}
