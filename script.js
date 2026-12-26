@@ -56,6 +56,44 @@ let round = 0;
 let selectedCardIdx = -1;
 let canSelect = false;
 let players = [];
+const TURN_SECONDS = 30;
+let turnTimer = null;
+let timeLeft = TURN_SECONDS;
+
+function updateTimerUI() {
+  const el = document.getElementById('timer-badge');
+  if (!el) return;
+  el.textContent = `⏱ ${timeLeft}s`;
+  el.classList.toggle('warning', canSelect && timeLeft <= 10);
+}
+
+function stopTurnTimer() {
+  if (turnTimer) {
+    clearInterval(turnTimer);
+    turnTimer = null;
+  }
+  const el = document.getElementById('timer-badge');
+  if (el) el.classList.remove('warning');
+}
+
+function startTurnTimer() {
+  stopTurnTimer();
+  timeLeft = TURN_SECONDS;
+  updateTimerUI();
+
+  turnTimer = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+
+    if (timeLeft <= 0) {
+      stopTurnTimer();
+      if (canSelect) {
+        setMessage('⏰ 選牌超時！已自動為你放棄本回合並隨機抽 1 張牌。');
+        playerSkip();
+      }
+    }
+  }, 1000);
+}
 
 function initPlayers(count) {
   players = [{
@@ -88,6 +126,8 @@ function initPlayers(count) {
 }
 
 function changePlayerCount() {
+  stopTurnTimer();
+  timeLeft = TURN_SECONDS; updateTimerUI();
   const count = parseInt(document.getElementById('player-count').value, 10);
   round = 0;
   community = [];
@@ -209,12 +249,14 @@ async function startNextRound() {
   });
 
   setActionControls(true);
+  startTurnTimer();
   setMessage(`【第 ${round} / ${ROUNDS_PER_SHOWDOWN} 回合】請先點選 1 張公共牌，再用銀幣/金幣搶牌，或選擇「放棄 (-2 銀隨機抽 1)」`);
   render(false, true);
 }
 
 function playerSkip() {
   if (!canSelect) return;
+  
   const me = players[0];
   const cost = Math.min(me.silver, 2);
   me.silver -= cost;
@@ -223,6 +265,7 @@ function playerSkip() {
 
 function playerBid(useGold) {
   if (!canSelect || selectedCardIdx < 0) return;
+  stopTurnTimer();
   const me = players[0];
   let sAmt = parseInt(document.getElementById('silver-amt').value, 10) || 0;
   sAmt = Math.max(0, Math.min(me.silver, sAmt));

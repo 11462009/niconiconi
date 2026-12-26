@@ -61,17 +61,19 @@
     <div class="bots-row" id="bots-row"></div>
 
     <div class="center-area">
-      <div class="round-info">
-        <div class="badge" id="round-badge">回合：0 / 4</div>
-        <div class="badge">目標：先達 5 分獲勝</div>
-        <div class="badge">計分：6選5比大小（最大 +2｜第二 +1）</div>
-      </div>
+      
+        <div class="round-info">
+       <div class="badge" id="round-badge">回合：0 / 4</div>
+       <div class="badge timer-badge" id="timer-badge">⏱ 30s</div>
+       <div class="badge">目標：先達 5 分獲勝</div>
+       <div class="badge">計分：6選5比大小（最大 +2｜第二 +1）</div>
+      
       <div class="cards" id="community"></div>
       <div class="message" id="message">點擊「開始新局」：每回合從 6 張公共牌選 1 張下注搶牌</div>
       <div class="log-box" id="log-box"></div>
     </div>
 
-    <div class="seat" id="seat-0" style="min-width: 310px;">
+    <div class="seat" id="seat-0" style="width: fit-content; max-width: 100%; margin: 0 auto;">
       <div class="seat-header">
         <div class="seat-name">你 (Player)</div>
         <div class="seat-score" id="score-0">0 / 5 分</div>
@@ -97,4 +99,4 @@
 
   <script src="script.js"></script>
 </body>
-</html>
+</html> 

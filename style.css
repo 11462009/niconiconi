@@ -1,6 +1,8 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
 body {
-  background: radial-gradient(circle at center, #145a32 0%, #0b331c 70%, #061b0f 100%);
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), /* 半透明黑罩，讓文字與牌桌更清楚 */
+    url("images/bg.jpg") center / cover no-repeat fixed;
   color: #fff;
   min-height: 100vh;
   display: flex;
@@ -134,8 +136,8 @@ select {
 /* 牌桌 */
 .table {
   width: 100%;
-  max-width: 1140px;
-  background: rgba(15, 81, 50, 0.85);
+  max-width: 800px;
+  background: rgba(5, 55, 11, 0.85);
   border: 8px solid #5c3a21;
   border-radius: 70px;
   padding: 18px 24px;
@@ -300,7 +302,7 @@ button.action-btn {
   font-size: 0.88rem;
   font-weight: bold;
   cursor: pointer;
-  transition: transform 0.1s, opacity 0.2s;
+  transition: transform 0.05s, opacity 0.05s;
 }
 button.action-btn:active { transform: scale(0.96); }
 button.action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -405,4 +407,49 @@ button.action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     opacity: 1;
     transform: translateY(0) scale(1) rotate(0deg);
   }
+}
+@media (max-width: 600px) {
+  .hand-guide {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto; /* 自動填滿左右邊距間的寬度 */
+    max-height: calc(100vh - 24px);
+    padding: 12px;
+  }
+
+  .guide-item {
+    gap: 6px;
+  }
+
+  .guide-rank {
+    font-size: 0.8rem;
+  }
+
+  .guide-desc {
+    font-size: 0.7rem;
+  }
+
+  .mini-card {
+    width: 22px;
+    height: 30px;
+    font-size: 0.6rem;
+  }
+}
+.timer-badge {
+  min-width: 78px;
+  text-align: center;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.timer-badge.warning {
+  background: #c0392b;
+  color: #fff;
+  border-color: #fff;
+  animation: timerPulse 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes timerPulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.08); }
 }
