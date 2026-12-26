@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>德州撲克：金銀幣搶牌積分版</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 頂部列：標題、人數選擇、右上角牌型大小按鈕 -->
+  <div class="top-bar">
+    <h1>♠ ♥ 德州撲克：金銀幣搶牌積分版 ♦ ♣</h1>
+    <div class="top-controls">
+      <div class="player-select-wrap">
+        <label for="player-count">總人數 (電腦補齊)：</label>
+        <select id="player-count" onchange="changePlayerCount()">
+          <option value="2">2 人 (1 電腦)</option>
+          <option value="3" selected>3 人 (2 電腦)</option>
+          <option value="4">4 人 (3 電腦)</option>
+          <option value="5">5 人 (4 電腦)</option>
+          <option value="6">6 人 (5 電腦)</option>
+        </select>
+      </div>
+      <button class="btn-guide" onclick="toggleGuide()">牌型大小</button>
+    </div>
+  </div>
+
+  <!-- 右上角牌型大小圖示面板 -->
+  <aside class="hand-guide" id="hand-guide">
+    <div class="guide-header">
+      <h2>牌型大小 (由大到小)</h2>
+      <button class="guide-close" onclick="toggleGuide()">×</button>
+    </div>
+    <div id="guide-list"></div>
+  </aside>
+
+  <!-- 洗牌動畫畫面 -->
+  <div class="shuffle-overlay" id="shuffle-overlay">
+    <div class="shuffle-deck">
+      <div class="shuffle-card"></div>
+      <div class="shuffle-card"></div>
+      <div class="shuffle-card"></div>
+    </div>
+    <div style="color: #f4d03f; font-weight: bold; letter-spacing: 2px;">洗牌中...</div>
+  </div>
+
+  <!-- 總冠軍結算彈窗 -->
+  <div class="modal-overlay" id="champion-modal">
+    <div class="modal-card">
+      <div class="modal-trophy">🏆</div>
+      <div class="modal-title" id="champion-title">總冠軍誕生！</div>
+      <div class="modal-sub" id="champion-sub"></div>
+      <div class="modal-rank-list" id="champion-ranks"></div>
+      <button class="action-btn btn-gold" style="padding: 12px 26px; font-size: 1rem;" onclick="closeModalAndRestart()">再來一局</button>
+    </div>
+  </div>
+
+  <!-- 牌桌 -->
+  <div class="table">
+    <div class="bots-row" id="bots-row"></div>
+
+    <div class="center-area">
+      <div class="round-info">
+        <div class="badge" id="round-badge">回合：0 / 4</div>
+        <div class="badge">目標：先達 5 分獲勝</div>
+        <div class="badge">計分：6選5比大小（最大 +2｜第二 +1）</div>
+      </div>
+      <div class="cards" id="community"></div>
+      <div class="message" id="message">點擊「開始新局」：每回合從 6 張公共牌選 1 張下注搶牌</div>
+      <div class="log-box" id="log-box"></div>
+    </div>
+
+    <div class="seat" id="seat-0" style="min-width: 310px;">
+      <div class="seat-header">
+        <div class="seat-name">你 (Player)</div>
+        <div class="seat-score" id="score-0">0 / 5 分</div>
+      </div>
+      <div class="seat-coins" id="coins-0">🪙 20 銀 | 👑 1 金</div>
+      <div class="cards" id="cards-0"></div>
+      <div class="seat-status" id="status-0"></div>
+    </div>
+  </div>
+
+  <!-- 操作列 -->
+  <div class="controls">
+    <button class="action-btn btn-deal" id="btn-deal" onclick="startMatch()">開始新局 (重置資金/分數)</button>
+    <button class="action-btn btn-deal" id="btn-next" onclick="startNextRound()" disabled>進入下一回合</button>
+    <div class="bet-input-wrap">
+      <label for="silver-amt">出銀幣：</label>
+      <input type="number" id="silver-amt" min="1" max="20" value="2" />
+    </div>
+    <button class="action-btn btn-silver" id="btn-silver" onclick="playerBid(false)" disabled>🪙 銀幣搶選中的牌</button>
+    <button class="action-btn btn-gold" id="btn-gold" onclick="playerBid(true)" disabled>👑 加出 1 金幣搶牌</button>
+    <button class="action-btn btn-fold" id="btn-fold" onclick="playerSkip()" disabled>放棄 (-2 銀隨機抽 1)</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
