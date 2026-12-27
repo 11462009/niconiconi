@@ -40,6 +40,7 @@ function toggleGuide() {
 }
 
 function playShuffleAnimation(durationMs = 900) {
+  playShuffleSound();
   return new Promise(resolve => {
     const overlay = document.getElementById('shuffle-overlay');
     overlay.classList.add('active');
@@ -126,17 +127,21 @@ function initPlayers(count) {
 }
 
 function changePlayerCount() {
+  stopDanmakuLoop();
   stopTurnTimer();
   timeLeft = TURN_SECONDS; updateTimerUI();
   const count = parseInt(document.getElementById('player-count').value, 10);
   round = 0;
   community = [];
   selectedCardIdx = -1;
+
   canSelect = false;
   setActionControls(false);
   document.getElementById('btn-next').disabled = true;
   document.getElementById('log-box').style.display = 'none';
   setMessage(`已設定 ${count} 人局（你 + ${count - 1} 位電腦），點擊「開始新局」`);
+  playShuffleSound();
+  startDanmakuLoop();
   initPlayers(count);
 }
 
@@ -157,6 +162,7 @@ function renderCard(c, hidden = false, extraClass = '', onclickAttr = '', styleA
 }
 
 function selectCommunity(idx) {
+  playSelectSound();
   if (!canSelect) return;
   selectedCardIdx = idx;
   render(false, false);
@@ -226,13 +232,14 @@ async function startNextRound() {
   document.getElementById('btn-next').disabled = true;
 
   if (round >= ROUNDS_PER_SHOWDOWN || round === 0) {
-    await playShuffleAnimation(900);
+    await playShuffleAnimation(900); // 這裡面已經有呼叫 playShuffleSound() 了
     round = 0;
     deck = createDeck();
     players.forEach(p => {
       p.startHand = [deck.pop(), deck.pop()];
       p.wonCards = [];
     });
+    playDealSequence(players.length * 2, 100); // 依玩家人數依序發底牌聲
   }
   round++;
 
@@ -241,6 +248,8 @@ async function startNextRound() {
     if (deck.length === 0) deck = createDeck();
     community.push(deck.pop());
   }
+  // 公共牌翻開的連續發牌聲（稍微錯開底牌音效）
+  setTimeout(() => playDealSequence(6, 80), 350);
 
   selectedCardIdx = 0;
   players.forEach(p => {
@@ -402,6 +411,7 @@ function showdown() {
     if (idx === 0) add = 2;
     else if (idx === 1) add = 1;
     entry.player.score += add;
+    triggerScoreDanmaku();
     const st = document.getElementById(`status-${entry.player.id}`);
     if (st) st.textContent = `最佳5張：${entry.eval.label} (${add > 0 ? `+${add}分` : '+0分'})`;
     resultText += `${idx + 1}. ${entry.player.name}：${entry.eval.label} → <strong>+${add} 分</strong> (累計 ${entry.player.score} 分)<br>`;
@@ -508,3 +518,204 @@ function compareHands(a, b) {
 
 buildGuide();
 initPlayers(3);
+
+
+// 你可以自由新增更多字詞
+const aheadTexts = [
+  '真厲害！',
+  '太強了，真厲害！',
+  '穩穩領先！',
+  '這手氣沒誰了！',
+  '牌桌王者！',
+  '太神啦！',
+  '對手完全擋不住！',
+  '這局穩了！',
+  '真厲害！', '太強了，真厲害！', '遙遙領先！', '阿哈 真是太愛你了', '願你一切順利', '願你詭計永不敗露', '鼓勵鼓勵鼓勵鼓勵鼓勵鼓勵鼓勵鼓勵鼓勵鼓勵鼓勵鼓勵鼓勵鼓勵鼓勵鼓勵', '我要看到血流成河', 'd(`･∀･)b', 'ヽ(∀ﾟ )人(ﾟ∀ﾟ)人( ﾟ∀)人(∀ﾟ )人(ﾟ∀ﾟ)人( ﾟ∀)ﾉ', 'ヽ(∀ﾟ )人(ﾟ∀ﾟ)人( ﾟ∀)人(∀ﾟ )人(ﾟ∀ﾟ)人( ﾟ∀)ﾉ', '難不成對面是人機?', '願此行 終抵群星', 'ㄏ哈哈哈哈哈哈 哈', '還有高手', '如此強勁 令人驚嘆', '再用力一點阿~~~~~~', '教練,我想打撲克', '你只是生再沒有我的時代的凡夫罷了', '從此以後，將有群星閃耀，因為我如今來過', '敵だけど、なかなかやるな', '明天見', '希望不會被告', '我恭喜你發財 我恭喜你精彩', 'padorupadoru', '在相同規則下磨鍊自己的能力，絞盡腦汁比拚成果，從中獲得的經驗才是最寶貴的', '阿哈 真沒面子', '即使站在真理門前，理性也會懷疑門內是否真有答案', '676767676767'
+];
+
+const behindTexts = [
+  '再加油！', '別放棄，再加油！', '下回合反超！', '雜 魚 ♡ 雜 魚 ♡', '我阿罵都打得比你好', 'never gonna give you up', 'never gonna let you down', '17張牌你能秒我', '輸了倒立洗頭', '難不成你是賦能哥', '菜 就多練', '本遊戲無不良引導', '你是想當XX想瘋了嗎？' , '負分 給我滾', '你如果只會吸氣跟吐氣，那冷氣機都比你好用', 'ざっしゅ', '你還差得遠呢', '凡人止步，此處由我接管', '這副身體還不太習慣這股力量……', '你的人生不過是一場沒有配角的《麥克白》', '如果倒在這裡，那就站起來。如果還不夠強，那就變得更強', '你是沒有了父親 可是你還有我呀 我完全能當你人生的領導者不是嘛', '我來押注、我來博弈、我來贏取。我任命運撥轉輪盤，孤注一擲，遍歷死地而後生。一切獻給……', '我想你了 牢大', 'がんばって', '現在放棄，比賽就結束了', '什麼都無法捨棄的人，什麼都無法改變', '不能逃避。不能逃避。不能逃避。', '沒問題，你是最強的', '會贏喔', '人在做 天在看 笑你玩的超級菜', '謝謝你 我笑得很開心', '老師菜菜撈撈', '這跟我生管要被當一樣絕望', '人一生的時間那麼短，怎麼會有時間去可憐從前的自己', '不相信自己的人，連努力的價值都沒有', '強牌慢打 故作姿態 我等地有些心焦了', '人會歷經三次成長：先分對錯、再懂複雜，最後在無定論時仍為信念扛責', '正琪 別鬧', '正琪 又是你 正琪'
+];
+
+// 用來避免短期內連續抽到重複的句子
+let aheadPool = [];
+let behindPool = [];
+let danmakuTimer = null;
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function pickNextText(isBehind) {
+  if (isBehind) {
+    if (behindPool.length === 0) behindPool = shuffle(behindTexts);
+    return behindPool.pop();
+  } else {
+    if (aheadPool.length === 0) aheadPool = shuffle(aheadTexts);
+    return aheadPool.pop();
+  }
+}
+
+function spawnDanmaku(text, type) {
+  const layer = document.getElementById('danmaku-layer');
+  if (!layer) return;
+
+  const item = document.createElement('div');
+  item.className = `danmaku-item ${type}`;
+  item.textContent = text;
+
+  // 隨機彩虹顏色（移進函式裡面了！）
+  const hue = Math.floor(Math.random() * 360);
+  item.style.color = `hsl(${hue}, 95%, 75%)`;
+  item.style.background = `hsla(${hue}, 80%, 40%, 0.25)`;
+  item.style.border = `1px solid hsla(${hue}, 95%, 75%, 0.5)`;
+
+  // 整螢幕隨機高度、字體大小與速度
+  const randomTop = Math.floor(Math.random() * 90);
+  item.style.top = `${randomTop}vh`;
+  item.style.fontSize = `${16 + Math.floor(Math.random() * 8)}px`;
+  const duration = 5 + Math.random() * 7;
+  item.style.animationDuration = `${duration}s`;
+
+  layer.appendChild(item);
+  setTimeout(() => item.remove(), duration * 1000 + 200);
+}
+
+// 觸發一次隨機數量的彈幕
+function triggerScoreDanmaku(count = null) {
+  if (!players || players.length < 2) return;
+
+  const myScore = players[0].score;
+  const maxBotScore = Math.max(...players.slice(1).map(p => p.score));
+  const isBehind = myScore < maxBotScore;
+  const type = isBehind ? 'behind' : 'ahead';
+
+  const total = count !== null ? count : (5 + Math.floor(Math.random() * 10));
+
+  for (let i = 0; i < total; i++) {
+    setTimeout(() => {
+      spawnDanmaku(pickNextText(isBehind), type);
+    }, i * 80); 
+  }
+}
+
+function startDanmakuLoop() {
+  stopDanmakuLoop();
+  triggerScoreDanmaku(25); // 開局先飄 10 條
+  danmakuTimer = setInterval(() => {
+    const burst = 5 + Math.floor(Math.random() * 20); // 每次隨機飄 5~24 條
+    triggerScoreDanmaku(burst);
+  }, 300); // 每 0.8 秒補一批彈幕
+}
+
+function stopDanmakuLoop() {
+  if (danmakuTimer) {
+    clearInterval(danmakuTimer);
+    danmakuTimer = null;
+  }
+}
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContext();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+// 單張發牌聲：清脆的「啪 / 唰」一聲
+function playDealSound() {
+  try {
+    const ctx = getAudioCtx();
+    const duration = 0.08;
+    const bufferSize = ctx.sampleRate * duration;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    // 產生白噪音模擬紙牌摩擦聲
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    // 帶通濾波器讓聲音更像撲克牌的清脆聲
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1800, ctx.currentTime);
+    filter.Q.setValueAtTime(1.2, ctx.currentTime);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.35, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
+  } catch (e) {
+    // 忽略瀏覽器尚未互動前的自動播放限制
+  }
+}
+
+// 洗牌聲：連續快速撥牌的「唰唰唰」聲
+function playShuffleSound(times = 6) {
+  for (let i = 0; i < times; i++) {
+    setTimeout(() => {
+      playDealSound();
+    }, i * 55 + Math.random() * 15);
+  }
+}
+// 選牌聲：清脆的短促點擊音（適合選中 / 取消選中撲克牌）
+function playSelectSound(isSelected = true) {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    // 選中時音調稍微往上（清脆），取消選中時稍微往下
+    const startFreq = isSelected ? 520 : 420;
+    const endFreq = isSelected ? 780 : 320;
+
+    osc.type = 'triangle'; // 三角波聽起來比較溫潤、像木頭或硬牌輕敲
+    osc.frequency.setValueAtTime(startFreq, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + 0.06);
+
+    gain.gain.setValueAtTime(0.25, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.07);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.07);
+  } catch (e) {
+    // 忽略瀏覽器尚未互動前的限制
+  }
+}
+function playDealSequence(count = 1, interval = 120) {
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      playDealSound();
+    }, i * interval);
+  }
+}
+
+// 第一次點擊網頁任意處，解鎖瀏覽器音效引擎
+function unlockAudio() {
+  const ctx = getAudioCtx();
+  if (ctx.state === 'suspended') ctx.resume();
+  document.removeEventListener('click', unlockAudio);
+  document.removeEventListener('touchstart', unlockAudio);
+}
+document.addEventListener('click', unlockAudio);
+document.addEventListener('touchstart', unlockAudio);

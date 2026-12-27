@@ -1,7 +1,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
 body {
   background:
-    linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), /* 半透明黑罩，讓文字與牌桌更清楚 */
+    linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), /* 半透明黑罩，讓文字與牌桌更清楚 */
     url("images/bg.jpg") center / cover no-repeat fixed;
   color: #fff;
   min-height: 100vh;
@@ -408,15 +408,17 @@ button.action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     transform: translateY(0) scale(1) rotate(0deg);
   }
 }
+
 @media (max-width: 600px) {
-  .hand-guide {
-    top: 12px;
-    left: 12px;
-    right: 12px;
-    width: auto; /* 自動填滿左右邊距間的寬度 */
-    max-height: calc(100vh - 24px);
-    padding: 12px;
+  #danmaku-layer {
+    position: absolute; /* 關鍵：改成 absolute 就會跟著頁面捲動 */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;       /* 覆蓋整個網頁的總高度 */
+    min-height: 100vh;
   }
+}
 
   .guide-item {
     gap: 6px;
@@ -435,7 +437,7 @@ button.action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     height: 30px;
     font-size: 0.6rem;
   }
-}
+
 .timer-badge {
   min-width: 78px;
   text-align: center;
@@ -452,4 +454,50 @@ button.action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 @keyframes timerPulse {
   0% { transform: scale(1); }
   100% { transform: scale(1.08); }
+}
+#danmaku-layer {
+  position: fixed;
+  top: 0;          /* 距離螢幕上方的高度，可自行微調 */
+  left: 0;
+  width: 100%;
+  height: 100vh;       /* 彈幕顯示區域的高度 */
+  pointer-events: none; /* 不擋住滑鼠點擊按鈕 */
+  overflow: hidden;
+  z-index: 99999;
+}
+
+.danmaku-item {
+  position: absolute;
+  left: 100%;
+  white-space: nowrap;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+  animation: danmakuMove linear forwards;
+}
+
+/* 領先時的樣式（金黃色） */
+.danmaku-item.ahead {
+  color: #ffe066;
+  background: rgba(243, 156, 18, 0.25);
+  border: 1px solid rgba(255, 224, 102, 0.6);
+}
+
+/* 落後時的樣式（亮藍色） */
+.danmaku-item.behind {
+  color: #74c0fc;
+  background: rgba(52, 152, 219, 0.25);
+  border: 1px solid rgba(116, 192, 252, 0.6);
+}
+
+@keyframes danmakuMove {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100vw - 100%));
+  }
 }
